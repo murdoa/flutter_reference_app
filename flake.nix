@@ -1,0 +1,46 @@
+{
+description = "Flutter";
+inputs = {
+  nixpkgs.url = "github:NixOS/nixpkgs/25.11";
+  flake-utils.url = "github:numtide/flake-utils";
+};
+outputs = { self, nixpkgs, flake-utils }:
+  flake-utils.lib.eachDefaultSystem (system:
+    let
+      pkgs = import nixpkgs {
+        inherit system;
+        config = {
+          allowUnfree = true;
+        };
+      };
+    in
+    {
+      packages.default = pkgs.flutter.buildFlutterApplication {
+        pname = "flutter_reference_app";
+        version = "1.0.0";
+
+        src = ./.;
+
+        # Specify the pubspec lock file
+        pubspecLock = builtins.fromJSON (builtins.readFile ./pubspec.lock);
+
+        # Optional: Add any custom build inputs if needed
+        # buildInputs = with pkgs; [ ];
+
+        meta = with pkgs.lib; {
+          description = "A Flutter reference application";
+          homepage = "https://github.com/your-username/flutter_reference_app";
+          license = licenses.mit;
+          platforms = [ "x86_64-linux" "aarch64-linux" ];
+        };
+      };
+
+      devShell =
+        with pkgs; mkShell rec {
+          buildInputs = [
+            flutter
+            jdk17
+          ];
+        };
+    });
+}
