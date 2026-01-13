@@ -13,6 +13,13 @@ outputs = { self, nixpkgs, flake-utils }:
           allowUnfree = true;
         };
       };
+
+      # Convert pubspec.lock (YAML) to JSON at build time
+      pubspecLockJson = pkgs.runCommand "pubspec-lock-json" {
+        nativeBuildInputs = [ pkgs.yj ];
+      } ''
+        yj < ${./pubspec.lock} > $out
+      '';
     in
     {
       packages.default = pkgs.flutter.buildFlutterApplication {
@@ -22,7 +29,7 @@ outputs = { self, nixpkgs, flake-utils }:
         src = ./.;
 
         # Specify the pubspec lock file
-        pubspecLock = builtins.fromJSON (builtins.readFile ./pubspec.lock);
+        pubspecLock = builtins.fromJSON (builtins.readFile pubspecLockJson);
 
         # Optional: Add any custom build inputs if needed
         # buildInputs = with pkgs; [ ];
